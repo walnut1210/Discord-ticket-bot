@@ -213,7 +213,7 @@ class TicketView(discord.ui.View):
             )
             embed.set_footer(text=BRAND_TEXT)
             await channel.send(
-                brand_text(content=member.mention),
+                content=brand_text(member.mention),
                 embed=embed,
                 view=CloseView(),
             )
