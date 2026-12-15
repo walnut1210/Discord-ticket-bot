@@ -2,6 +2,14 @@ import os
 import re
 import logging
 
+BRAND_TEXT = "Made by @.walnu_"
+
+
+def brand_text(value: str) -> str:
+    text = str(value)
+    return text if BRAND_TEXT in text else f"{text}\n\n{BRAND_TEXT}"
+
+
 import discord
 from discord import app_commands
 from discord.ext import commands
@@ -53,27 +61,27 @@ async def close_ticket(interaction: discord.Interaction) -> None:
 
     if not isinstance(channel, discord.TextChannel) or not isinstance(member, discord.Member):
         await interaction.response.send_message(
-            "この操作はチケットチャンネル内で実行してください。",
+            brand_text("この操作はチケットチャンネル内で実行してください。"),
             ephemeral=True,
         )
         return
 
     if get_ticket_creator(channel) is None:
         await interaction.response.send_message(
-            "このチャンネルはチケットとして認識できません。",
+            brand_text("このチャンネルはチケットとして認識できません。"),
             ephemeral=True,
         )
         return
 
     if not can_close_ticket(member, channel):
         await interaction.response.send_message(
-            "チケットを閉じる権限がありません。",
+            brand_text("チケットを閉じる権限がありません。"),
             ephemeral=True,
         )
         return
 
     await interaction.response.send_message(
-        "チケットを閉じます。このチャンネルは5秒後に削除されます。",
+        brand_text("チケットを閉じます。このチャンネルは5秒後に削除されます。"),
         ephemeral=False,
     )
     await channel.delete(
@@ -124,7 +132,7 @@ class TicketView(discord.ui.View):
 
         if guild is None or not isinstance(member, discord.Member):
             await interaction.response.send_message(
-                "サーバー内でのみ利用できます。",
+                brand_text("サーバー内でのみ利用できます。"),
                 ephemeral=True,
             )
             return
@@ -132,7 +140,7 @@ class TicketView(discord.ui.View):
         category = guild.get_channel(TICKET_CATEGORY_ID)
         if not isinstance(category, discord.CategoryChannel):
             await interaction.response.send_message(
-                "チケットカテゴリが見つかりません。管理者に設定を確認してもらってください。",
+                brand_text("チケットカテゴリが見つかりません。管理者に設定を確認してもらってください。"),
                 ephemeral=True,
             )
             return
@@ -141,7 +149,7 @@ class TicketView(discord.ui.View):
         for channel in category.text_channels:
             if get_ticket_creator(channel) == member.id:
                 await interaction.response.send_message(
-                    f"すでにチケットがあります: {channel.mention}",
+                    brand_text(f"すでにチケットがあります: {channel.mention}"),
                     ephemeral=True,
                 )
                 return
@@ -149,7 +157,7 @@ class TicketView(discord.ui.View):
         moderator_role = guild.get_role(MOD_ROLE_ID)
         if moderator_role is None:
             await interaction.response.send_message(
-                "モデレーターロールが見つかりません。管理者に設定を確認してもらってください。",
+                brand_text("モデレーターロールが見つかりません。管理者に設定を確認してもらってください。"),
                 ephemeral=True,
             )
             return
@@ -157,7 +165,7 @@ class TicketView(discord.ui.View):
         bot_member = guild.me
         if bot_member is None:
             await interaction.response.send_message(
-                "Botのメンバー情報を取得できませんでした。",
+                brand_text("Botのメンバー情報を取得できませんでした。"),
                 ephemeral=True,
             )
             return
@@ -203,24 +211,25 @@ class TicketView(discord.ui.View):
                 ),
                 color=discord.Color.blurple(),
             )
+            embed.set_footer(text=BRAND_TEXT)
             await channel.send(
-                content=member.mention,
+                content=brand_text(member.mention),
                 embed=embed,
                 view=CloseView(),
             )
             await interaction.followup.send(
-                f"チケットを作成しました: {channel.mention}",
+                brand_text(f"チケットを作成しました: {channel.mention}"),
                 ephemeral=True,
             )
         except discord.Forbidden:
             await interaction.followup.send(
-                "チャンネルを作成できませんでした。Botにチャンネル管理権限があるか確認してください。",
+                brand_text("チャンネルを作成できませんでした。Botにチャンネル管理権限があるか確認してください。"),
                 ephemeral=True,
             )
         except discord.HTTPException:
             log.exception("Failed to create ticket channel")
             await interaction.followup.send(
-                "チケットの作成中にエラーが発生しました。",
+                brand_text("チケットの作成中にエラーが発生しました。"),
                 ephemeral=True,
             )
 
@@ -254,7 +263,7 @@ bot = TicketBot()
 async def ticket_panel(interaction: discord.Interaction) -> None:
     if not interaction.permissions.manage_guild:
         await interaction.response.send_message(
-            "このコマンドを実行するにはサーバー管理権限が必要です。",
+            brand_text("このコマンドを実行するにはサーバー管理権限が必要です。"),
             ephemeral=True,
         )
         return
@@ -269,7 +278,7 @@ async def ticket_panel(interaction: discord.Interaction) -> None:
     )
     await interaction.channel.send(embed=embed, view=TicketView())
     await interaction.response.send_message(
-        "チケットパネルを設置しました。",
+        brand_text("チケットパネルを設置しました。"),
         ephemeral=True,
     )
 
