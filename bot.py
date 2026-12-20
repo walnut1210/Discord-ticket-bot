@@ -2,7 +2,7 @@ import os
 import re
 import logging
 
-BRAND_TEXT = "Made by @.walnu_"
+BRAND_TEXT = "Made by @.walnut_"
 
 
 def brand_text(value: str) -> str:
